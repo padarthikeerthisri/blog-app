@@ -91,10 +91,11 @@ public class PostService {
     }
 
     // Update an existing post and its tags
+    /*
     public Post updatePost(
             Long id,
             Post request,
-            Long authorId,
+           // Long authorId,
             List<Long> existingTagIds,
             String newTagNames,
             User currentUser,
@@ -125,6 +126,44 @@ public class PostService {
 
             post.setAuthor(author);
         }
+
+        // Remove previous tag associations
+        for (Tag tag : new HashSet<>(post.getTags())) {
+            tag.getPosts().remove(post);
+        }
+
+        post.getTags().clear();
+
+        // Add selected existing tags and new tags
+        addTagsToPost(post, existingTagIds, newTagNames);
+
+        return postRepository.save(post);
+    }*/
+    public Post updatePost(
+            Long id,
+            Post request,
+            List<Long> existingTagIds,
+            String newTagNames,
+            User currentUser,
+            boolean isAdmin) {
+
+        Post post = postRepository.findWithTagsById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Post not found"));
+
+        // Check ownership
+        checkPostOwnership(post, currentUser, isAdmin);
+
+        post.setTitle(request.getTitle());
+        post.setContent(request.getContent());
+        post.setExcerpt(request.getExcerpt());
+        post.setIsPublished(request.getIsPublished());
+
+        if (request.getPublishedAt() != null) {
+            post.setPublishedAt(request.getPublishedAt());
+        }
+
+        // Keep the existing author unchanged.
 
         // Remove previous tag associations
         for (Tag tag : new HashSet<>(post.getTags())) {

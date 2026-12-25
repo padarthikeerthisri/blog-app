@@ -98,7 +98,7 @@ public class PostController {
     public String showCreateForm(Model model) {
 
         model.addAttribute("post", new Post());
-        model.addAttribute("users", userRepository.findAll());
+        //model.addAttribute("users", userRepository.findAll());
         model.addAttribute("tags", postService.getAllTags());
         model.addAttribute("selectedTagIds", Collections.emptySet());
         return "posts/form";
@@ -134,6 +134,27 @@ public class PostController {
     public String createPost(
             @ModelAttribute("post") Post post,
 
+            @AuthenticationPrincipal User currentUser,
+
+            @RequestParam(value = "existingTagIds", required = false)
+            List<Long> existingTagIds,
+
+            @RequestParam(value = "newTagNames", required = false)
+            String newTagNames) {
+
+        postService.createPost(
+                post,
+                currentUser.getId(),
+                existingTagIds,
+                newTagNames
+        );
+
+        return "redirect:/posts";
+    }
+   /* @PostMapping
+    public String createPost(
+            @ModelAttribute("post") Post post,
+            @AuthenticationPrincipal User currentUser,
             @RequestParam Long authorId,
 
             @RequestParam(value = "existingTagIds", required = false)
@@ -153,7 +174,7 @@ public class PostController {
         );
 
         return "redirect:/posts";
-    }
+    }*/
   @GetMapping("/view/{id}")
   public String viewId(@PathVariable Long id, Model model) {
 
@@ -210,7 +231,7 @@ public class PostController {
 
             @ModelAttribute("post") Post post,
 
-            @RequestParam Long authorId,
+           // @RequestParam Long authorId,
 
             @RequestParam(value = "existingTagIds", required = false)
             List<Long> existingTagIds,
@@ -226,7 +247,7 @@ public class PostController {
         postService.updatePost(
                 id,
                 post,
-                authorId,
+                //authorId,
                 existingTagIds,
                 newTagNames,
                 currentUser,
