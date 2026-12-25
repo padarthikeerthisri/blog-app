@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Author Details</title>
+</head>
+
+<body>
+
+<h1>Author Details</h1>
+
+<div>
+    <p>
+        <strong>ID:</strong>
+        <span th:text="${author.id}"></span>
+    </p>
+
+    <p>
+        <strong>Name:</strong>
+        <span th:text="${author.name}"></span>
+    </p>
+
+    <p>
+        <strong>Email:</strong>
+        <span th:text="${author.email}"></span>
+    </p>
+</div>
+
+<hr>
+
+<h2>Posts Written by Author</h2>
+
+<table border="1">
+
+    <thead>
+    <tr>
+        <th>Post ID</th>
+        <th>Title</th>
+        <th>Published At</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody>
+
+    <tr th:each="post : ${posts}">
+
+        <td th:text="${post.id}"></td>
+
+        <td th:text="${post.title}"></td>
+
+        <td th:text="${post.publishedAt}"></td>
+
+        <td>
+            <a th:href="@{/posts/view/{id}(id=${post.id})}">
+                View Post
+            </a>
+        </td>
+
+    </tr>
+
+    </tbody>
+
+</table>
+
+<br>
+
+<a th:href="@{/authors}">Back to Authors</a>
+
+<a th:href="@{/authors/{id}/edit(id=${author.id})}">Edit Author</a>
+
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+
+<head>
+    <title>All Posts</title>
+    <meta charset="UTF-8">
+
+    <style>
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .post {
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            display: inline-block;
+            background-color: #e0e0e0;
+            padding: 4px 10px;
+            margin: 3px;
+            border-radius: 5px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<nav style="display: flex; justify-content: flex-end;
+            gap: 15px; padding: 15px;">
+
+    <div sec:authorize="isAnonymous()">
+        <a th:href="@{/login}">Login</a>
+        <a th:href="@{/register}">Register</a>
+    </div>
+
+    <div sec:authorize="isAuthenticated()">
+        <form th:action="@{/logout}" method="post"
+              style="display: inline;">
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+
+</nav>
+<!--<div style="text-align: left; margin-bottom: 15px;">-->
+<!--    <form th:action="@{/logout}" method="post">-->
+<!--        <button type="submit">Logout</button>-->
+<!--    </form>-->
+<!--</div>-->
+<div th:if="${errorMessage}"
+     style="color: red; background-color: #ffe6e6;
+            padding: 10px; margin-bottom: 15px;">
+    <p th:text="${errorMessage}"></p>
+</div>
+
+<h1>All Blog Posts</h1>
+<a th:href="@{/posts/new}">Create New Post</a>
+
+<hr>
+
+<h2>Search and Filter Posts</h2>
+
+<form th:action="@{/posts}" method="get" class="filter-form">
+
+    <div class="filter-field">
+        <label>Search:</label>
+        <input type="text"
+               name="searchTerm"
+               th:value="${searchTerm}"
+               placeholder="Search posts...">
+    </div>
+
+    <div class="filter-field">
+        <label>Author Name:</label>
+        <input type="text"
+               name="authorName"
+               th:value="${authorName}"
+               placeholder="Enter author name">
+    </div>
+    <div class="filter-field">
+        <label>Sort by:</label>
+
+        <select name="sortBy">
+            <option value="publishedAt"
+                    th:selected="${sortBy == 'publishedAt'}">
+                Published Date
+            </option>
+
+            <option value="title"
+                    th:selected="${sortBy == 'title'}">
+                Title
+            </option>
+        </select>
+    </div>
+
+    <div class="filter-field">
+        <label>Order:</label>
+
+        <select name="sortDirection">
+            <option value="desc"
+                    th:selected="${sortDirection == 'desc'}">
+                Descending
+            </option>
+
+            <option value="asc"
+                    th:selected="${sortDirection == 'asc'}">
+                Ascending
+            </option>
+        </select>
+    </div>
+    <div class="filter-field">
+        <label>From Date:</label>
+        <input type="datetime-local"
+               name="fromDate"
+               th:value="${fromDate != null ? #temporals.format(fromDate, 'yyyy-MM-dd''T''HH:mm') : ''}">
+    </div>
+
+    <div class="filter-field">
+        <label>To Date:</label>
+        <input type="datetime-local"
+               name="toDate"
+               th:value="${toDate != null ? #temporals.format(toDate, 'yyyy-MM-dd''T''HH:mm') : ''}">
+    </div>
+
+    <button type="submit">Search / Apply Filters</button>
+
+    <a th:href="@{/posts}">Clear Filters</a>
+
+</form>
+
+<hr>
+
+<!-- No Posts Message -->
+<div th:if="${#lists.isEmpty(posts)}">
+    <p>No posts available.</p>
+</div>
+
+<!-- Display Posts -->
+<div th:each="post : ${posts}" class="post">
+
+    <h2 th:text="${post.title}">Post Title</h2>
+
+    <p th:text="${post.excerpt}">Post Excerpt</p>
+
+    <!-- Author -->
+    <p>
+        Author:
+        <span th:text="${post.author != null ? post.author.name : 'No author'}">
+            Author Nam
+        </span>
+    </p>
+
+    <!-- Published Date -->
+    <p>
+        Published:
+        <span th:text="${post.publishedAt != null ? #temporals.format(post.publishedAt, 'dd-MM-yyyy HH:mm') : 'Not published'}">
+            Published Date
+        </span>
+    </p>
+
+    <!-- Tags -->
+    <div>
+        <strong>Tags:</strong>
+
+        <span th:if="${#sets.isEmpty(post.tags)}">
+            No tags
+        </span>
+
+        <span th:each="tag : ${post.tags}"
+              class="tag"
+              th:text="${tag.name}">
+            Tag Name
+        </span>
+    </div>
+
+    <br>
+
+    <!-- Delete -->
+    <form th:action="@{/posts/delete/{id}(id=${post.id})}"
+          method="post"
+          style="display:inline;">
+
+        <button type="submit">Delete</button>
+
+    </form>
+
+    <!-- Edit -->
+    <form th:action="@{/posts/edit/{id}(id=${post.id})}"
+          method="get"
+          style="display:inline;">
+
+        <button type="submit">Edit</button>
+
+    </form>
+
+    <!-- View -->
+    <form th:action="@{/posts/view/{id}(id=${post.id})}"
+          method="get"
+          style="display:inline;">
+
+        <button type="submit">View</button>
+
+    </form>
+
+    <hr>
+
+</div>
+
+<!-- Pagination -->
+<div th:if="${totalPages > 0}">
+
+    <a th:if="${currentPage > 1}"
+       th:href="@{/posts(start=${(currentPage - 2) * limit + 1}, limit=${limit})}">
+        Previous
+    </a>
+
+    <span>
+        Page
+        <strong th:text="${currentPage}">1</strong>
+        of
+        <strong th:text="${totalPages}">1</strong>
+    </span>
+
+    <a th:if="${currentPage < totalPages}"
+       th:href="@{/posts(start=${currentPage * limit + 1}, limit=${limit})}">
+        Next
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Post Form</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        select,
+        textarea,
+        input[type="datetime-local"] {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-row label {
+            margin: 0;
+        }
+
+        .checkbox-row input {
+            width: auto;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .tag-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #e0e7ff;
+            color: #3730a3;
+            border-radius: 6px;
+        }
+
+        .tag-option label {
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .tag-option input {
+            width: auto;
+        }
+
+        small {
+            display: block;
+            margin-top: 6px;
+            color: gray;
+        }
+
+        button[type="submit"] {
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h1 th:text="${post.id == null ? 'Create New Post' : 'Edit Post'}">
+    Post Form
+</h1>
+
+<form th:action="${post.id == null} ? @{/posts} : @{/posts/update/{id}(id=${post.id})}"
+      th:object="${post}"
+      method="post">
+
+    <!-- Title -->
+    <div class="field">
+        <label for="title">Title *</label>
+
+        <input id="title"
+               type="text"
+               th:field="*{title}"
+               required>
+    </div>
+
+    <!-- Excerpt -->
+    <div class="field">
+        <label for="excerpt">Excerpt</label>
+
+        <input id="excerpt"
+               type="text"
+               th:field="*{excerpt}"
+               maxlength="500">
+    </div>
+
+    <!-- Content -->
+    <div class="field">
+        <label for="content">Content *</label>
+
+        <textarea id="content"
+                  th:field="*{content}"
+                  required></textarea>
+    </div>
+
+    <!-- Author -->
+    <div class="field">
+
+        <label for="authorId">Author *</label>
+
+        <select id="authorId"
+                name="authorId"
+                required>
+
+            <option value="">Select Author</option>
+
+            <option th:each="user : ${users}"
+                    th:value="${user.id}"
+                    th:text="${user.name}"
+                    th:selected="${post.author != null && post.author.id == user.id}">
+            </option>
+
+        </select>
+
+    </div>
+    <!-- Existing Tags -->
+    <div class="tag-dropdown">
+
+        <details>
+
+            <summary>Select Tags</summary>
+
+            <div class="tag-options">
+
+                <label th:each="tag : ${tags}" class="tag-checkbox">
+
+                    <input type="checkbox"
+                           name="existingTagIds"
+                           th:value="${tag.id}"
+                           th:checked="${selectedTagIds != null && selectedTagIds.contains(tag.id)}">
+
+                    <span th:text="${tag.name}"></span>
+
+                </label>
+
+            </div>
+
+        </details>
+
+    </div>
+    <!-- New Tags -->
+    <div class="field">
+
+        <label for="newTagNames">Add New Tags</label>
+
+        <input type="text"
+               id="newTagNames"
+               name="newTagNames"
+               placeholder="Java, Spring Boot, Microservices">
+
+        <small>
+            Enter multiple new tags separated by commas.
+        </small>
+
+    </div>
+
+    <!-- Published At -->
+    <div class="field">
+
+        <label for="publishedAt">Published At</label>
+
+        <input id="publishedAt"
+               type="datetime-local"
+               th:field="*{publishedAt}">
+
+    </div>
+
+    <!-- Published Status -->
+    <div class="field checkbox-row">
+
+        <input id="isPublished"
+               type="checkbox"
+               th:field="*{isPublished}">
+
+        <label for="isPublished">Published</label>
+
+    </div>
+
+    <!-- Submit -->
+    <button type="submit"
+            th:text="${post.id == null ? 'Create Post' : 'Update Post'}">
+        Save
+    </button>
+
+</form>
+
+<a th:href="@{/posts}">Back to Posts</a>
+
+</body>
+</html>

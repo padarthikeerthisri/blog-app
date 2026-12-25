@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Post Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .detail {
+            margin-bottom: 20px;
+        }
+
+        .detail strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .content {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 100px;
+            white-space: pre-wrap;
+        }
+
+        .actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        a {
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            color: white;
+            background-color: #007bff;
+        }
+
+        .back {
+            background-color: #6c757d;
+        }
+
+        .edit {
+            background-color: #28a745;
+        }
+
+        hr {
+            margin: 30px 0;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        textarea {
+            min-height: 100px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            background-color: #007bff;
+            cursor: pointer;
+        }
+
+        .delete {
+            background-color: #dc3545;
+        }
+
+        .comment-box {
+            background: #f4f4f4;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .comment-box h3 {
+            margin-top: 0;
+        }
+
+        .comment-date {
+            color: #666;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Post Details</h1>
+
+    <div class="detail">
+        <strong>Post ID:</strong>
+        <span th:text="${post.id}"></span>
+    </div>
+
+    <div class="detail">
+        <strong>Title:</strong>
+        <span th:text="${post.title}"></span>
+    </div>
+
+    <div class="detail">
+        <strong>Content:</strong>
+        <div class="content" th:text="${post.content}"></div>
+    </div>
+
+    <div class="actions">
+
+        <a th:href="@{/posts}" class="back">
+            Back to Posts
+        </a>
+
+        <a th:href="@{/posts/edit/{id}(id=${post.id})}" class="edit">
+            Edit Post
+        </a>
+
+    </div>
+
+    <hr>
+
+    <!-- Add Comment -->
+
+    <h2>Add a Comment</h2>
+
+    <form th:action="@{/posts/{id}/comments(id=${post.id})}"
+          method="post">
+
+        <label>Name:</label>
+        <input type="text" name="name" required>
+
+        <label>Email:</label>
+        <input type="email" name="email" required>
+
+        <label>Comment:</label>
+        <textarea name="comment" required></textarea>
+
+        <button type="submit">Add Comment</button>
+
+    </form>
+
+    <hr>
+
+    <!-- Display Comments -->
+
+    <h2>Comments</h2>
+
+    <div th:if="${#lists.isEmpty(comments)}">
+        <p>No comments yet.</p>
+    </div>
+
+    <div th:each="comment : ${comments}" class="comment-box">
+
+        <h3 th:text="${comment.name}"></h3>
+
+        <p th:text="${comment.comment}"></p>
+
+        <p class="comment-date">
+            <span th:text="${comment.createdAt}"></span>
+        </p>
+
+        <form th:action="@{/posts/{postId}/comments/{commentId}/delete(
+                postId=${post.id},
+                commentId=${comment.id})}"
+              method="post">
+
+            <button type="submit" class="delete">
+                Delete Comment
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
